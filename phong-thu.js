@@ -201,7 +201,7 @@ N.Room = (() => {
   const mark = () => slot.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === inst.chord));
   function set(n, quiet) {
     if (n === id && inst) return; if (inst) inst.release(); const old = inst; id = n; inst = insts[n] || (insts[n] = new N.Inst(n, note)); N.Snd.load(inst.bank); area.append(inst.el); layout(); buildSlot();
-    list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === n)); stopSo(); buildTones(); drawHang(); Song.bang(); if (Song.on) Song.again(); else say(hintFor()); big.textContent = '';
+    list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === n)); { const sb = list.querySelector('[aria-pressed=true]'); if (sb && list.scrollWidth > list.clientWidth) list.scrollTo({left:sb.offsetLeft-(list.clientWidth-sb.offsetWidth)/2, behavior:N.reduced ? 'auto' : 'smooth'}); } stopSo(); buildTones(); drawHang(); Song.bang(); if (Song.on) Song.again(); else say(hintFor()); big.textContent = '';
     if (!N.reduced && !quiet && old) { old.up(); old.el.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'-12vw 0'}], {duration:420, easing:'cubic-bezier(.6,0,.8,.2)'}).onfinish = () => { if (old !== inst) old.el.remove(); }; inst.el.animate([{opacity:0,translate:'16vw 0'},{opacity:1,translate:'0 0'}], {duration:850, delay:180, easing:'cubic-bezier(.16,1,.3,1)', fill:'backwards'}); }
     else if (old) old.el.remove();
   }
