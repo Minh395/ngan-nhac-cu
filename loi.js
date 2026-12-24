@@ -430,5 +430,5 @@ N.Inst = class {
     requestAnimationFrame(frame);
   }
   const go = () => Promise.race([document.fonts.load('400 100px "Abril Fatface"', 'NGÂ'), new Promise(r => setTimeout(r, 2500))]).then(() => { root.classList.add('ngan'); N.starts.forEach(f => f()); requestAnimationFrame(frame); const h = location.hash.slice(1); if (h === 'thu-am' && N.Hero) scrollTo(0, N.Hero.end); if (N.Hero) setTimeout(() => ['violin','sax','drums'].forEach(N.Snd.load), 4000); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
+  let da = false; const mot = () => { if (!da) { da = true; go(); } }; if (document.readyState === 'complete') setTimeout(mot, 0); else { document.addEventListener('DOMContentLoaded', mot); addEventListener('load', mot); } // chờ mọi tệp defer phía sau nạp xong
 })();
