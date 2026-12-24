@@ -7,7 +7,7 @@
   const io = new IntersectionObserver(es => { let i = 0; es.forEach(e => { if (e.isIntersecting) { e.target.style.setProperty('--d', (i++%5)*80+'ms'); e.target.classList.add('in'); io.unobserve(e.target); } }); }, {rootMargin:'0px 0px -10% 0px', threshold:.08});
   function card(c) {
     const im = c.querySelector('figure img.img-front, figure img'), fig = c.querySelector('figure'); if (!im || !im.src || /^data:/.test(im.src) || c.dataset.ng === im.src) return; const old = c.querySelector('.ng-mau'); if (old) old.remove(); c.dataset.ng = im.src;
-    const m = im.cloneNode(); m.removeAttribute('id'); m.alt = ''; m.setAttribute('aria-hidden', 'true'); m.className = 'ng-mau'; im.after(m); if (!fig.classList.contains('ng-shot')) { fig.classList.add('ng-shot'); bind(fig); if (lit) lit.observe(fig); c.classList.add('ng-hien'); io.observe(c); }
+    const m = im.cloneNode(); m.removeAttribute('id'); m.removeAttribute('style'); m.alt = ''; m.setAttribute('aria-hidden', 'true'); m.className = 'ng-mau'; im.after(m); if (!fig.classList.contains('ng-shot')) { fig.classList.add('ng-shot'); bind(fig); if (lit) lit.observe(fig); c.classList.add('ng-hien'); io.observe(c); }
   }
   const scan = () => pl.querySelectorAll('.wipix-product-item').forEach(card);
   N.starts.push(() => {
