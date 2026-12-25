@@ -325,10 +325,10 @@ N.Hero = (() => {
     i.place(cx, cy, L, rot); const dx = (i.c.focus[0]-.5)*i.w, dy = (i.c.focus[1]-.5)*i.h, c = Math.cos(i.rot), s = Math.sin(i.rot); i.F = [cx+dx*c-dy*s, cy+dx*s+dy*c];
   }
   /* Tên, giá và nút không được nằm dưới cây đàn: hẹp thì xếp dọc, cây vĩ của violin nghỉ lệch sang phải. */
-  const TT = {b:N.at('copy2'), gia:price, giao:N.at('giao'), ten:name, loi:noteEl, nut:N.at('nut')};
+  const TT = {b:name.parentElement, gia:price, giao:price.nextElementSibling, ten:name, loi:noteEl, nut:noteEl.nextElementSibling};
   function xep() {
     const {b, giao, ten, nut} = TT, dat = (e, o) => { for (const k in o) o[k] === null ? e.style.removeProperty(k) : e.style.setProperty(k, o[k], 'important'); };
-    dat(copy, {'flex-direction':null, 'row-gap':null}); dat(b, {'border-left':null, 'padding-left':null, 'max-width':null}); dat(giao, {display:null}); if (inst) inst.bl = 0;
+    if (!b || !giao || !nut) return; dat(copy, {'flex-direction':null, 'row-gap':null}); dat(b, {'border-left':null, 'padding-left':null, 'max-width':null}); dat(giao, {display:null}); if (inst) inst.bl = 0;
     if (!inst || mob || getComputedStyle(copy).bottom === '0px') return;
     const x0 = st.getBoundingClientRect().left, rg = document.createRange(), phai = e => { rg.selectNodeContents(e); return rg.getBoundingClientRect().right-x0; }, rong = () => Math.max(...[TT.gia, giao, ten, TT.loi, nut].map(phai));
     const than = inst.cx-(inst.c.hero.rot ? inst.h : inst.w)/2-28;
