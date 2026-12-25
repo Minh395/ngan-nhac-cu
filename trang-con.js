@@ -15,5 +15,6 @@
     all('.ng-xam').forEach(f => canh(f, () => anh(f, f.closest('.gt-mo'))));
     if (!N.reduced) all('.ng-tieu').forEach(h => { h.classList.add('ng-dong'); h.innerHTML = h.textContent.trim().split(/[ \n]+/).map((w,i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' '); io.observe(h); });
     all('.ng-moc').forEach(e => { e.classList.add('ng-hien'); io.observe(e); });
+    const loc = document.querySelector('.wipix-product-filter'); if (loc) { const gon = () => all('.wp-collapse__item', loc).forEach(g => { const t = g.querySelector('.wp-collapse__trigger-text'); if (t && !/^(Giá|Hạng đàn)/.test(t.textContent.trim())) g.classList.add('ng-an'); }); gon(); new MutationObserver(gon).observe(loc, {childList:true, subtree:true}); } // bộ lọc: chỉ giữ Giá và Hạng đàn
   });
 })();
