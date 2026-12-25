@@ -412,6 +412,7 @@ N.Inst = class {
     const m = a.closest('.wp-header-menu'); if (m && innerWidth < 1280) { const b = head.querySelector('.wp-header-button-collapse'); if (b) b.click(); }
     if (id === 'thu-am') { e.preventDefault(); e.stopPropagation(); return N.goRoom(); } if (!id) { e.preventDefault(); return N.scroll(0); } const el = document.getElementById(id); if (el) { e.preventDefault(); e.stopPropagation(); N.scroll(el.getBoundingClientRect().top+scrollY, 1.6); }
   }, true);
+  if (location.pathname.replace(N.HOME, '').includes('/')) document.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); if (h && !/^([a-z]+:|\/|#)/i.test(h)) a.setAttribute('href', N.HOME+h.replace(/^\.\//, '')); }); // trang có địa chỉ sâu hơn (nhãn bài viết)
   let loaV = 0;
   if (loa) {
     const sv = loa.querySelector('svg'), ps = sv.querySelectorAll('path'); ['than','song s1','song s2','gach'].forEach((c,i) => { ps[i].setAttribute('class', c); if (i) ps[i].setAttribute('pathLength', 1); }); loa.classList.add('ng-loa'); loa.setAttribute('role', 'button'); loa.tabIndex = 0;
@@ -421,7 +422,7 @@ N.Inst = class {
   }
   const mk = N.at('mark'), M = mk ? [...mk.querySelectorAll('path')] : []; let logoOn = false;
   function logoRing(t) { const e = Math.min(1, N.Snd.level*1.5); if (M.length < 4 || N.reduced || (e < .02 && !logoOn)) return; logoOn = e >= .02; const a = logoOn ? e*3.2 : 0, l = Math.sin(t*41)*a, r = Math.sin(t*47+1)*a, c = Math.sin(t*58+2)*a*.8, [L,C,S,R] = M; L.setAttribute('transform', `translate(${l-a*.8} 0)`); C.setAttribute('transform', `translate(0 ${c})`); S.setAttribute('transform', `translate(0 ${-c})`); R.setAttribute('transform', `translate(${r+a*.8} 0)`); }
-  const dark = [N.at('band'), foot].filter(Boolean); let last = performance.now(), tick = 0;
+  const dark = [N.at('band'), foot, ...document.querySelectorAll('.ng-toi')].filter(Boolean); let last = performance.now(), tick = 0;
   function frame(now) {
     const dt = Math.min(.05, (now-last)/1000), t = now/1000; last = now; if (lenis) lenis.raf(now); N.Snd.tick(dt); logoRing(t); if (loa) { const v = N.reduced || N.Snd.muted ? 0 : Math.round(N.Snd.level*40)/40; if (v !== loaV) loa.style.setProperty('--v', loaV = v); }
     for (const f of N.tasks) f(dt, t);
