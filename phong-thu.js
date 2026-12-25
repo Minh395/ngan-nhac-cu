@@ -138,6 +138,7 @@ N.Word = class {
   static BG = {guitar:[.5,.3,.05], violin:[.42,.12,0], sax:[.45,.15,0], piano:[.62,.15,0], drums:[.98,.25,0], dantranh:[.98,.35,.08]};
   constructor(cv) { this.cv = cv; this.g = cv.getContext('2d'); this.imgs = {}; this.mix = 1; this.view = [0, 0, 1]; }
   img(src) { return this.imgs[src] || (this.imgs[src] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; })); }
+  xam(i) { const k = Math.min(1, 1800/i.width), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = i.width*k; c.height = i.height*k; g.drawImage(i, 0, 0, c.width, c.height); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height); return c; } // bản đen trắng của ảnh thay trong WiPix
   /* rows: [{t:'NGÂ', x, y}], s: cỡ chữ, W/H: kích thước vùng vẽ */
   layout(rows, s, W, H) {
     const d = this.d = Math.min(1.5, devicePixelRatio || 1); this.s = s; this.W = W; this.H = H; this.cv.width = W*d; this.cv.height = H*d; this.cv.style.width = W+'px'; this.cv.style.height = H+'px';
@@ -145,8 +146,8 @@ N.Word = class {
     this.still = false;
   }
   async show(id) {
-    const b = N.Word.BG[id], src = N.BASE+'img/nen/'+id, n = {b, g:await this.img(src+'.webp'), c:null}; this.prev = this.now; this.now = n; this.mix = this.prev ? 0 : 1; this.still = false;
-    n.c = await this.img(src+'-m.webp');
+    const b = N.Word.BG[id], src = N.BASE+'img/nen/'+id, moi = N.anh('kho-nen-'+id, 'nen-'+id+'-m'), g0 = moi && await this.img(moi), n = {b, g:g0 ? this.xam(g0) : await this.img(src+'.webp'), c:null}; this.prev = this.now; this.now = n; this.mix = this.prev ? 0 : 1; this.still = false;
+    n.c = g0 || await this.img(src+'-m.webp');
   }
   /* Vị trí của khung chữ trên màn hình (dời ngang, dời dọc, phóng), để tấm ảnh bù lại và đứng yên. */
   at(x, y, k) { const v = this.view; if (Math.abs(v[0]-x)+Math.abs(v[1]-y) > .15 || v[2] !== k) { this.view = [x, y, k]; this.still = false; } }
@@ -323,6 +324,22 @@ N.Hero = (() => {
     else { L = h.h*(mob ? Math.max(G.H, H*.72) : H); cy = (mob ? h.top*H : Math.max(h.top*H, 106))+L/2; if (h.dx) cx += h.dx*L; }
     i.place(cx, cy, L, rot); const dx = (i.c.focus[0]-.5)*i.w, dy = (i.c.focus[1]-.5)*i.h, c = Math.cos(i.rot), s = Math.sin(i.rot); i.F = [cx+dx*c-dy*s, cy+dx*s+dy*c];
   }
+  /* Tên, giá và nút không được nằm dưới cây đàn: hẹp thì xếp dọc, cây vĩ của violin nghỉ lệch sang phải. */
+  const TT = {b:N.at('copy2'), gia:price, giao:N.at('giao'), ten:name, loi:noteEl, nut:N.at('nut')};
+  function xep() {
+    const {b, giao, ten, nut} = TT, dat = (e, o) => { for (const k in o) o[k] === null ? e.style.removeProperty(k) : e.style.setProperty(k, o[k], 'important'); };
+    dat(copy, {'flex-direction':null, 'row-gap':null}); dat(b, {'border-left':null, 'padding-left':null, 'max-width':null}); dat(giao, {display:null}); if (inst) inst.bl = 0;
+    if (!inst || mob || getComputedStyle(copy).bottom === '0px') return;
+    const x0 = st.getBoundingClientRect().left, rg = document.createRange(), phai = e => { rg.selectNodeContents(e); return rg.getBoundingClientRect().right-x0; }, rong = () => Math.max(...[TT.gia, giao, ten, TT.loi, nut].map(phai));
+    const than = inst.cx-(inst.c.hero.rot ? inst.h : inst.w)/2-28;
+    if (rong() > than) {
+      const l = nut.getBoundingClientRect().left-x0, dem = parseFloat(getComputedStyle(b).paddingLeft), can = Math.max(phai(ten), phai(nut))-l;
+      if (than-l >= can) dat(b, {'max-width':than-l+dem+4+'px'});
+      else { dat(copy, {'flex-direction':'column', 'row-gap':'14px'}); dat(b, {'border-left':'0', 'padding-left':'0', 'max-width':Math.max(can, Math.min(394, than-(copy.getBoundingClientRect().left-x0)))+'px'});
+        if (copy.getBoundingClientRect().top-st.getBoundingClientRect().top < H*.615+18) dat(giao, {display:'none'}); }
+    }
+    if (inst.bow) inst.bl = Math.max(0, Math.min(.5, (rong()+20-(inst.cx-inst.w*1.12))/inst.w));
+  }
   function get(id) { if (!insts[id]) insts[id] = new N.Inst(id); return insts[id]; }
   function info(id, first) {
     const q = N.byId(id); price.textContent = N.vnd(q.price); name.textContent = `${q.kind} ${q.name}`; noteEl.textContent = q.note; buyA.href = N.link(q);
@@ -330,7 +347,7 @@ N.Hero = (() => {
     if (!first && !N.reduced) [price, name, noteEl].forEach((e,i) => e.animate([{transform:'translateY(60%)',opacity:0},{transform:'none',opacity:1}], {duration:700, delay:80*i, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}));
   }
   function go(n, first) {
-    if (busy || (n === cur && !first)) return; const dir = first || n > cur ? 1 : -1, old = inst; cur = (n+N.ORDER.length)%N.ORDER.length; const id = N.ORDER[cur]; inst = get(id); placeInst(inst); N.Snd.load(inst.bank); zo.append(inst.el); info(id, first); word.show(id); N.Room.sync(id); hint.textContent = inst.c.strings ? 'Lướt chuột ngang dây đàn' : inst.z ? 'Chạm vào từng trống' : 'Giữ và kéo để chơi';
+    if (busy || (n === cur && !first)) return; const dir = first || n > cur ? 1 : -1, old = inst; cur = (n+N.ORDER.length)%N.ORDER.length; const id = N.ORDER[cur]; inst = get(id); placeInst(inst); N.Snd.load(inst.bank); zo.append(inst.el); info(id, first); xep(); word.show(id); N.Room.sync(id); hint.textContent = inst.c.strings ? 'Lướt chuột ngang dây đàn' : inst.z ? 'Chạm vào từng trống' : 'Giữ và kéo để chơi';
     if (id === 'piano') hint.textContent = 'Bấm vào đàn để nghe'; if (id === 'violin') hint.textContent = 'Giữ và kéo dọc cần đàn';
     if (N.reduced) { old && old.el.remove(); return; }
     busy = true; const E = 'cubic-bezier(.7,0,.15,1)'; inst.up();
@@ -365,9 +382,9 @@ N.Hero = (() => {
     N.Room.enter(smooth(.62, .97, p), p);
   }
   let stale = false;
-  function resize() { if (!st.clientWidth) { stale = true; return; } stale = false; measure(); if (inst) placeInst(inst); }
+  function resize() { if (!st.clientWidth) { stale = true; return; } stale = false; measure(); if (inst) { placeInst(inst); xep(); } }
   let lw = 0, lh = 0; addEventListener('resize', () => { if (innerWidth === lw && Math.abs(innerHeight-lh) < 120) return; lw = innerWidth; lh = innerHeight; resize(); });
-  return {wake() { if (stale) resize(); }, start() { lw = innerWidth; lh = innerHeight; measure(); go(0, true); }, tick, go, get end() { return sec.getBoundingClientRect().top+scrollY+H*1.72; }, get p() { return p; }};
+  return {wake() { if (stale) resize(); }, start() { document.fonts && document.fonts.ready.then(xep); lw = innerWidth; lh = innerHeight; measure(); go(0, true); }, tick, go, get end() { return sec.getBoundingClientRect().top+scrollY+H*1.72; }, get p() { return p; }};
 })();
 
 if (N.Hero) { N.starts.push(() => { N.Room.set('guitar', true); N.Hero.start(); }); N.tasks.push((dt, t) => { N.Hero.tick(dt, t); N.Room.tick(dt, t); }); }
