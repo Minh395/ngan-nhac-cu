@@ -1,5 +1,6 @@
 /* NGÂN, các trang con: ảnh đen trắng lên màu theo con trỏ, tiêu đề và khối hiện dần */
 (() => {
+  const cuoi = h => decodeURIComponent(new URL(h, location.href).pathname.split('/').pop()), noi = [location.pathname, ...[...document.querySelectorAll('.wp-breadcrumb a[href]')].map(a => a.getAttribute('href'))].map(cuoi); document.querySelectorAll('#HEADER .wp-nav-item').forEach(m => { const a = m.matches('a') ? m : m.querySelector('a[href]'), t = a && !a.hash && cuoi(a.href); if (t && noi.includes(t)) { m.classList.add('ng-dang'); a.setAttribute('aria-current', 'page'); } }); // mục menu của trang đang xem
   const all = (s, r = document) => [...r.querySelectorAll(s)], home = N.at('pl'), clamp = v => Math.max(0, Math.min(1, v))*100+'%', cham = matchMedia('(hover:none)').matches;
   const flood = (s, e) => { const r = s.getBoundingClientRect(); s.style.setProperty('--x', clamp((e.clientX-r.left)/r.width)); s.style.setProperty('--y', clamp((e.clientY-r.top)/r.height)); };
   const lit = cham && new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lit'); lit.unobserve(e.target); } }), {rootMargin:'-32% 0px -32% 0px'});
