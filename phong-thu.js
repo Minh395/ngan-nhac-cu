@@ -335,7 +335,7 @@ N.Hero = (() => {
     if (rong() > than) {
       const l = nut.getBoundingClientRect().left-x0, dem = parseFloat(getComputedStyle(b).paddingLeft), can = Math.max(phai(ten), phai(nut))-l;
       if (than-l >= can) dat(b, {'max-width':than-l+dem+4+'px'});
-      else { dat(copy, {'flex-direction':'column', 'row-gap':'14px'}); dat(b, {'border-left':'0', 'padding-left':'0', 'max-width':Math.max(can, Math.min(394, than-(copy.getBoundingClientRect().left-x0)))+'px'});
+      else { dat(copy, {'flex-direction':'column', 'row-gap':'14px'}); dat(b, {'border-left':'0', 'padding-left':'0'}); const l2 = copy.getBoundingClientRect().left-x0; dat(b, {'max-width':Math.max(phai(ten)-l2, phai(nut)-l2, Math.min(394, than-l2))+'px'});
         if (copy.getBoundingClientRect().top-st.getBoundingClientRect().top < H*.615+18) dat(giao, {display:'none'}); }
     }
     if (inst.bow) inst.bl = Math.max(0, Math.min(.5, (rong()+20-(inst.cx-inst.w*1.12))/inst.w));

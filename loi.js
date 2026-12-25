@@ -414,6 +414,7 @@ N.Inst = class {
     const m = a.closest('.wp-header-menu'); if (m && innerWidth < 1280) { const b = head.querySelector('.wp-header-button-collapse'); if (b) b.click(); }
     if (id === 'thu-am') { e.preventDefault(); e.stopPropagation(); return N.goRoom(); } if (!id) { e.preventDefault(); return N.scroll(0); } const el = document.getElementById(id); if (el) { e.preventDefault(); e.stopPropagation(); N.scroll(el.getBoundingClientRect().top+scrollY, 1.6); }
   }, true);
+  document.querySelectorAll('#HEADER a[href],#FOOTER a[href]').forEach(a => { const u = new URL(a.href, location.href), t = a.textContent.trim(), neo = /^Thử âm/.test(t) ? '#thu-am' : /^Đặt lịch/.test(t) && N.ID.book ? '#'+N.ID.book : ''; if (neo && !u.hash && u.origin === location.origin && u.pathname.replace(/\/$/, '') === N.HOME.replace(/\/$/, '')) a.setAttribute('href', N.HOME+neo); }); // link Nội trang của WiPix không chọn được vị trí trong trang
   if (location.pathname.replace(N.HOME, '').includes('/')) document.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); if (h && !/^([a-z]+:|\/|#)/i.test(h)) a.setAttribute('href', N.HOME+h.replace(/^\.\//, '')); }); // trang có địa chỉ sâu hơn (nhãn bài viết)
   let loaV = 0;
   if (loa) {
